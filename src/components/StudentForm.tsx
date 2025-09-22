@@ -4,28 +4,48 @@ import {
   Select,
   TextField,
   type SelectChangeEvent,
-} from '@mui/material';
+} from "@mui/material";
 
-import React from 'react';
-import type { Student } from '../utils/types';
+import React, { useEffect, useState } from "react";
+import type { Student } from "../utils/types";
 
 interface StudentFormProps {
   onSubmit: (student: Student) => void;
+  editStudent: Student;
+  onEditSubmit: (student: Student) => void;
 }
 
-type InputChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
+type InputChangeEvent = React.ChangeEvent<
+  HTMLInputElement | HTMLTextAreaElement
+>;
 type FormChangeEvent = InputChangeEvent | SelectChangeEvent;
 
-const StudentForm: React.FC<StudentFormProps> = ({ onSubmit }) => {
+const StudentForm: React.FC<StudentFormProps> = ({
+  onSubmit,
+  editStudent,
+  onEditSubmit,
+}) => {
   const [form, setForm] = React.useState<Student>({
-    id: '',
-    name: '',
+    id: "",
+    name: "",
     age: 0,
-    gender: 'Nam',
-    birthday: '',
-    hometown: '',
-    address: '',
+    gender: "Nam",
+    birthday: "",
+    hometown: "",
+    address: "",
   });
+  const [mode, setMode] = useState<"ADD" | "EDIT">("ADD");
+
+  useEffect(() => {
+    console.log(editStudent);
+
+    if (editStudent) {
+      setForm(editStudent);
+      setMode("EDIT");
+    } else {
+      resetForm();
+    }
+  }, [editStudent]);
 
   const handleChange = (e: FormChangeEvent) => {
     const { name, value } = e.target;
@@ -34,18 +54,29 @@ const StudentForm: React.FC<StudentFormProps> = ({ onSubmit }) => {
 
   const handleSubmit = () => {
     if (!form.id || !form.name) return;
-    onSubmit(form);
-    setForm({
-      id: '',
-      name: '',
-      age: 0,
-      gender: 'Nam',
-      birthday: '',
-      hometown: '',
-      address: '',
-    });
+    if (mode === "ADD") {
+      onSubmit(form);
+      resetForm();
+    } else {
+      onEditSubmit(form);
+      setMode("ADD");
+      resetForm();
+    }
   };
 
+  const resetForm = () => {
+    setForm({
+      id: "",
+      name: "",
+      age: 0,
+      gender: "Nam",
+      birthday: "",
+      hometown: "",
+      address: "",
+    });
+
+    return;
+  };
   return (
     <div className="w-1/3 p-4 border rounded-xl shadow">
       <h2 className="font-semibold mb-4">Thông Tin Sinh Viên</h2>
@@ -72,7 +103,12 @@ const StudentForm: React.FC<StudentFormProps> = ({ onSubmit }) => {
           onChange={handleChange}
           fullWidth
         />
-        <Select name="gender" value={form.gender} onChange={handleChange} fullWidth>
+        <Select
+          name="gender"
+          value={form.gender}
+          onChange={handleChange}
+          fullWidth
+        >
           <MenuItem value="Nam">Nam</MenuItem>
           <MenuItem value="Nữ">Nữ</MenuItem>
         </Select>
